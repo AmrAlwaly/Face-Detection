@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/app_theme.dart';
+import 'providers/app_state.dart';
+import 'screens/dashboard_layout.dart';
+import 'services/websocket_service.dart';
+
+void main() async {
+  // تهيئة المحرك الأساسي قبل طلب البيانات من مصادر خارجية
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // الاتصال المباشر بقاعدة بيانات المراقبة
+  // استخدام المفتاح العام كتدبير أمني لمنع الواجهة من التعديل العشوائي
+  await Supabase.initialize(
+    url: 'https://your-project.supabase.co',
+    anonKey: 'your-anon-key',
+  );
+
+  // تغليف التطبيق بمدير الحالة لتحديث الصور دون إعادة تشغيل التطبيق
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AppState()),
+      ],
+      child: const SentinelApp(),
+    ),
+  );
+}
+
+class SentinelApp extends StatefulWidget {
+  const SentinelApp({super.key});
+
+  @override
+  State<SentinelApp> createState() => _SentinelAppState();
+}
+
+class _SentinelAppState extends State<SentinelApp> {
+  
+  @override
+  void initState() {
+    super.initState();
+    // إجبار واجهة العرض على التقاط بث الفيديو بمجرد بدء تشغيل المنصة
+    WebSocketService().connect('ws://127.0.0.1:8000/ws/stream', context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'SENTINEL MATRIX',
+      debugShowCheckedModeBanner: false, 
+      theme: AppTheme.darkTheme,         
+      home: const DashboardLayout(),     
+    );
+  }
+}

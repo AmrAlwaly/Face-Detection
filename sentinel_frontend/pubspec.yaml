@@ -1,0 +1,24 @@
+name: sentinel_frontend
+description: "SENTINEL MATRIX - Live Surveillance Client"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  provider: ^6.1.1
+  supabase_flutter: ^2.3.0
+  web_socket_channel: ^2.4.0
+  google_fonts: ^6.1.0
+  image_picker: ^1.0.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
